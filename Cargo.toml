@@ -1,0 +1,20 @@
+[package]
+name = "async-dataloader"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "async_dataloader"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.24", features = ["extension-module"] }
+pyo3-tch = "0.23"
+tch = "0.23"
+tokio = { version = "1", features = ["rt", "sync", "fs", "macros"] }
+memmap2 = "0.9"
+crossbeam-channel = "0.5"
+rayon = "1.10"
+anyhow = "1"
+zstd = "0.13"
+tokenizers = "0.21"
