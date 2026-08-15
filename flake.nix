@@ -11,6 +11,13 @@
       url = "github:sirati/nix-torch-bin-pascal/feature-py-version-resolve";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Content-addressed compilation cache, wired as RUSTC_WRAPPER in
+    # develop.nix. `follows` so kache is built against this flake's nixpkgs
+    # rather than a second copy of it.
+    kache = {
+      url = "github:sirati/nix-drv-kache";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -19,6 +26,7 @@
       nixpkgs,
       rust-overlay,
       torch-bin,
+      kache,
     }:
     let
       systems = [
@@ -35,7 +43,10 @@
         system:
         import nixpkgs {
           inherit system;
-          overlays = [ rust-overlay.overlays.default ];
+          overlays = [
+            rust-overlay.overlays.default
+            kache.overlays.default
+          ];
           config.allowUnfree = true;
         };
 
@@ -118,6 +129,7 @@
           default = import ./develop.nix {
             inherit pkgs mlEnv;
             rustToolchain = rustToolchainFor system;
+            kacheLib = kache.lib;
           };
         }
       );
