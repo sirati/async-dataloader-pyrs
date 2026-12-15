@@ -1,0 +1,30 @@
+[package]
+name = "async-data-loader"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Bounded asynchronous preparation pool, Rust data-loader interface, bridge IPC, CPU executor, and PyO3 bindings."
+
+[lib]
+# Rust callers import `async_data_loader` directly (or alias it as
+# `async-ready-pool = { package = "async-data-loader", default-features = false }`).
+# Maturin packages the cdylib as `async_ready_pool._native` alongside the
+# pure-Python facade in `python/async_ready_pool/`.
+name = "async_data_loader"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["python"]
+# PyO3 bindings (`RustPreloader`, `cpu_executor`, and `py_local` helpers).
+# Pure-Rust callers set `default-features = false` to avoid linking Python.
+python = ["dep:pyo3"]
+# Enable when building the cdylib directly with Cargo for Python import.
+extension-module = ["python", "pyo3/extension-module"]
+
+[dependencies]
+libc = "0.2"
+pyo3 = { version = "0.28", optional = true }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
